@@ -33,14 +33,17 @@ const Q=new Map(),qty=i=>Q.has(i)?Q.get(i):P[i][2];
 const rows=()=>[['Code','Product','Quantity'],...[...S].map(i=>[P[i][0],P[i][1],qty(i)])];
 const table=()=>rows().map(r=>'<tr>'+r.map(v=>`<td${({A:' bgcolor="#d8f5d0" style="background-color:#d8f5d0"',B:' bgcolor="#fff8d6" style="background-color:#fff8d6"'})[tag(r[0])]||''}>${esc(v)}</td>`).join('')+'</tr>').join('');
 function sel(){$('h').textContent=`Selected (${S.size})`;$('out').innerHTML=S.size?'<tr><td>Code</td><td>Product</td><td>Quantity</td></tr>'+[...S].map(i=>`<tr${({A:' class="pref"',B:' class="appr"'})[tag(P[i][0])]||''}><td>${esc(P[i][0])}</td><td>${esc(P[i][1])}</td><td><input type="number" min="0" step="1" style="width:6em" data-q="${i}" value="${esc(qty(i))}" aria-label="Quantity for ${esc(P[i][1])}"></td></tr>`).join(''):''}
-async function load(file){try{const N=parse(await file.text());if(N.length<300)throw Error('only '+N.length+' products found, list not replaced');P=N.sort((a,b)=>String(a[1]).localeCompare(String(b[1])));S.clear();Q.clear();const d=new Date().toLocaleDateString('en-IE',{day:'numeric',month:'short',year:'numeric'});ver(d);try{localStorage.setItem('pcrs',JSON.stringify({d,P}))}catch(e){}list();sel();$('msg').textContent='Loaded '+P.length+' products'}catch(e){$('msg').textContent='Could not read file: '+e.message}}
+async function load(file){try{const N=parse(await file.text());if(N.length<300)throw Error('only '+N.length+' products found, list not replaced');P=N.sort((a,b)=>String(a[1]).localeCompare(String(b[1])));S.clear();Q.clear();const d=new Date().toLocaleDateString('en-IE',{day:'numeric',month:'short',year:'numeric'});ver(d);try{localStorage.setItem('pcrs',JSON.stringify({d,P,base:CHECKED}))}catch(e){}list();sel();$('msg').textContent='Loaded '+P.length+' products'}catch(e){$('msg').textContent='Could not read file: '+e.message}}
 $('f').onchange=e=>e.target.files[0]&&load(e.target.files[0]);
 document.ondragover=e=>e.preventDefault();document.ondrop=e=>{e.preventDefault();e.dataTransfer.files[0]&&load(e.dataTransfer.files[0])};
 $('q').oninput=list;$('lf').onchange=list;$('b').onchange=e=>{const i=+e.target.dataset.i;e.target.checked?S.add(i):S.delete(i);sel()};
 $('all').onclick=()=>{shown().forEach(i=>S.add(i));list();sel()};$('out').oninput=e=>{Q.set(+e.target.dataset.q,e.target.value)};
 $('clear').onclick=()=>{S.clear();Q.clear();list();sel()};
+const ASOF='2026-12-03',CHECKED='2026-12-03';
+const nice=x=>new Date(x+'T12:00').toLocaleDateString('en-IE',{day:'numeric',month:'short',year:'numeric'});
+$('ver').textContent='PCRS list as of '+nice(ASOF)+'. Last checked '+nice(CHECKED)+'.';
 function ver(d){$('ver').textContent='Showing the list loaded on '+d+' (saved in this browser).'}
-try{const x=JSON.parse(localStorage.getItem('pcrs'));if(x&&x.P.length){P=x.P;ver(x.d)}}catch(e){}
+try{const x=JSON.parse(localStorage.getItem('pcrs'));if(x&&x.P.length&&x.base===CHECKED){P=x.P;ver(x.d)}}catch(e){}
 list();sel();
 $('copy').onclick=()=>{if(!S.size){$('msg').textContent='Nothing ticked';return}
 const h=e=>{e.preventDefault();e.clipboardData.setData('text/plain',rows().map(r=>r.join('\t')).join('\n'));e.clipboardData.setData('text/html','<table border="1" style="border-collapse:collapse">'+table()+'</table>')};
