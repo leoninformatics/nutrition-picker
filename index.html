@@ -30,7 +30,7 @@ function sel(){$('h').textContent=`Selected (${S.size})`;$('out').innerHTML=S.si
 $('q').oninput=list;$('lf').onchange=list;$('b').onchange=e=>{const i=+e.target.dataset.i;e.target.checked?S.add(i):S.delete(i);sel()};
 $('all').onclick=()=>{shown().forEach(i=>S.add(i));list();sel()};$('out').oninput=e=>{Q.set(+e.target.dataset.q,e.target.value)};
 $('clear').onclick=()=>{S.clear();Q.clear();list();sel()};
-const ASOF='2026-12-03',CHECKED='2026-12-03';
+const ASOF='2026-12-03',CHECKED='2026-12-10';
 const nice=x=>new Date(x+'T12:00').toLocaleDateString('en-IE',{day:'numeric',month:'short',year:'numeric'});
 list();sel();
 $('copy').onclick=()=>{if(!S.size){$('msg').textContent='Nothing ticked';return}
